@@ -1,0 +1,65 @@
+# Downloads the raw dataset from its source (pinned commit) and uploads it to S3.
+# Needs the ConfigMap s3-config and the Secret s3-credentials (see README).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest-raw
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: download
+          image: curlimages/curl:latest
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              SOURCE="https://raw.githubusercontent.com/martj42/international_results/$DATASET_COMMIT"
+              for f in results shootouts former_names; do
+                curl -fsSL -o "/raw/$f.csv" "$SOURCE/$f.csv"
+              done
+              ls -l /raw
+          env:
+            - name: DATASET_COMMIT
+              value: ca84241bb3eed854a1956a2fab442fe4daad40dd
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: raw
+              mountPath: /raw
+      containers:
+        - name: upload
+          image: amazon/aws-cli:latest
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              aws s3 cp /raw/ "s3://$LAB_BUCKET_NAME/football/raw/" --recursive
+              aws s3 ls "s3://$LAB_BUCKET_NAME/football/raw/" --recursive
+          envFrom:
+            - configMapRef:
+                name: s3-config
+            - secretRef:
+                name: s3-credentials
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: raw
+              mountPath: /raw
+              readOnly: true
+      volumes:
+        - name: raw
+          emptyDir: {}
