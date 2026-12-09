@@ -1,0 +1,10 @@
+[project]
+name = "bigdata-project"
+version = "0.1.0"
+description = "Home advantage in international football: S3, Spark, Iceberg, Polaris, Trino and DuckDB on Onyxia"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.4",
+    "pandas>=2.2",
+    "trino>=0.320",
+]

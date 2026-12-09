@@ -1,0 +1,9 @@
+# data stays on S3, never in Git
+*.csv
+*.parquet
+*.duckdb
+# local environment and secrets
+.venv/
+__pycache__/
+*.env
+s3.env
