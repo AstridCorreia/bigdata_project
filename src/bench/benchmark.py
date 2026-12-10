@@ -61,7 +61,7 @@ print("  DuckDB on raw CSV (S3)       %.2f s / %.2f s" % timed(lambda: con.sql(d
 print("  Trino on silver Iceberg      %.2f s / %.2f s" % timed(lambda: run_trino(trino_query)))
 
 print("Storage")
-raw_size = con.sql(f"SELECT sum(size) FROM read_blob('{raw}/*.csv')").fetchone()[0]
+raw_size = con.sql(f"SELECT sum(size) FROM read_blob('{raw}/*.csv')").fetchall()[0][0]
 print(f"  raw CSV files                {raw_size / 1e6:.2f} MB")
 for table in ["matches", "team_matches", "shootouts"]:
     size, files, rows = run_trino(
