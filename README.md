@@ -52,3 +52,9 @@ uv run python src/verify/verify_gold.py    # must print VERIFICATION PASSED
 uv run python src/bench/benchmark.py
 ```
 If Spark is killed (`Answer from Java side is empty`), the pod ran out of memory: close the VS Code extensions (`pkill -f type=extensionHost`) and run again. Execution traces are in `evidence/`.
+
+## Results
+- Home advantage is still there and stable: +0.71 to +0.78 point per match at home vs away since the 1960s (0.775 in the 2000s, 0.721 in the 2020s). The 95% intervals (±0.06) overlap, so we can't say it really decreased.
+- It is the largest for host countries in major tournaments (+1.11) and the smallest in the Nations League (+0.43).
+- Shooting first in a penalty shootout wins 52.6% of the time (268 known cases), not different from 50%.
+- Checked independently with DuckDB on the raw CSV: same values for the 16 decades (`evidence/05_verification.png`).
